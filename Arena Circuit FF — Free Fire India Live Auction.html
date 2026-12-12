@@ -1,0 +1,1671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arena Circuit FF — Free Fire India Live Auction</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #07090f;
+      color: #f8fafc;
+    }
+
+    /* STRICT NON-SCROLLABLE 1920x1080 OBS MODE */
+    body.mode-obs {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden !important;
+      background-color: #07090f;
+    }
+
+    body.mode-obs.obs-alpha {
+      background-color: transparent !important;
+    }
+
+    body.mode-admin {
+      min-height: 100vh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background-color: #07090f;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .obs-stage-bg {
+      background-color: #080b12;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(249, 115, 22, 0.14), transparent 55%),
+        linear-gradient(rgba(148, 163, 184, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.035) 1px, transparent 1px);
+      background-size: 100% 100%, 36px 36px, 36px 36px;
+    }
+
+    body.obs-alpha .obs-stage-bg {
+      background: transparent !important;
+    }
+
+    .leading-glow {
+      box-shadow: 0 0 0 2px var(--team-color, #f97316), 0 0 20px -2px var(--team-color, rgba(249, 115, 22, 0.6));
+    }
+
+    @keyframes stampIn {
+      0% { transform: scale(2.1) rotate(-14deg); opacity: 0; }
+      70% { transform: scale(0.95) rotate(-8deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-8deg); opacity: 1; }
+    }
+
+    .stamp-animate {
+      animation: stampIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pulseFast {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    .timer-critical {
+      animation: pulseFast 0.6s ease-in-out infinite;
+    }
+
+    .vdo-iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0a0e18; }
+    ::-webkit-scrollbar-thumb { background: #263147; border-radius: 3px; }
+  </style>
+</head>
+<body class="antialiased selection:bg-orange-500/30 selection:text-orange-200">
+
+  <!-- ========================================================= -->
+  <!-- FLOATING MODE SWITCHER (Hidden in ?obs=1 and ?admin=1)    -->
+  <!-- ========================================================= -->
+  <div id="previewBar" class="w-full h-11 bg-[#06080e] border-b border-slate-800 px-3 flex items-center justify-between gap-2 z-50">
+    <div class="flex items-center gap-2 min-w-0">
+      <span class="w-2 h-2 rounded-full bg-orange-500 shrink-0"></span>
+      <span class="text-xs font-extrabold uppercase tracking-wider text-white truncate">Arena Circuit FF — Free Fire India</span>
+      <span class="hidden sm:inline text-[11px] font-semibold text-slate-400 border-l border-slate-700 pl-2">48-Player Auction System</span>
+    </div>
+    <div class="flex items-center gap-1.5">
+      <button id="btnViewObs" type="button" class="px-2.5 py-1 rounded text-[11px] font-bold uppercase tracking-wider bg-orange-600 text-white transition">OBS Overlay (Locked 16:9)</button>
+      <button id="btnViewAdmin" type="button" class="px-2.5 py-1 rounded text-[11px] font-bold uppercase tracking-wider bg-slate-800 text-slate-300 hover:text-white transition">Admin Control Only</button>
+      <button id="btnDeployHelp" type="button" class="px-2.5 py-1 rounded text-[11px] font-bold uppercase tracking-wider border border-slate-700 bg-slate-900 text-slate-300 hover:border-orange-500/60 transition">Free Setup Guide</button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 1: STRICT NON-SCROLLABLE OBS OVERLAY (100% VIEWPORT) -->
+  <!-- ========================================================= -->
+  <section id="obsView" class="obs-stage-bg w-full overflow-hidden p-2.5 grid grid-cols-12 gap-2.5" style="height: calc(100vh - 44px);">
+
+    <!-- LEFT COLUMN: 3 CAPTAIN CAMS + PURSES (EXACT 3 EQUAL ROWS) -->
+    <div id="obsLeftCol" class="col-span-3 h-full grid grid-rows-3 gap-2.5 min-h-0">
+      <!-- Rendered by JS -->
+    </div>
+
+    <!-- CENTER COLUMN: HEADER + PLAYER PROFILE CARD + 2 HOST CAMS -->
+    <div class="col-span-6 h-full flex flex-col gap-2.5 min-h-0 overflow-hidden">
+
+      <!-- TOP BROADCAST BAR -->
+      <div class="shrink-0 bg-[#0d111c]/95 border border-slate-700/70 rounded-lg px-3.5 py-1.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="px-1.5 py-0.5 rounded bg-orange-600 text-[10px] font-black uppercase tracking-widest text-white shrink-0">LIVE</span>
+          <span id="obsTitle" class="text-xs font-black uppercase tracking-widest text-white truncate">ARENA CIRCUIT FF | FREE FIRE INDIA | AUCTION</span>
+        </div>
+        <div class="flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-wider tabular shrink-0">
+          <span id="obsLotBadge" class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-orange-400">LOT 01 / 48</span>
+          <span id="obsSoldBadge" class="text-slate-400">SOLD: 0/48</span>
+        </div>
+      </div>
+
+      <!-- PLAYER PROFILE + BID ENGINE CARD (FLEX-1, ZERO OVERFLOW) -->
+      <div class="relative flex-1 min-h-0 bg-[#0d111c]/95 border border-slate-700/70 rounded-xl p-3 flex flex-col justify-between gap-2 overflow-hidden shadow-xl">
+        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-orange-500 via-red-500 to-amber-400"></div>
+
+        <!-- SOLD / UNSOLD BROADCAST STAMP -->
+        <div id="obsStamp" class="hidden absolute inset-0 z-20 bg-black/65 backdrop-blur-[2px] flex flex-col items-center justify-center p-4 pointer-events-none">
+          <div id="obsStampBox" class="stamp-animate border-4 rounded-lg px-7 py-3 text-center shadow-2xl">
+            <div id="obsStampLabel" class="text-4xl font-black uppercase tracking-[0.2em]">SOLD</div>
+            <div id="obsStampSub" class="text-xs font-bold uppercase tracking-widest mt-1 text-white">TEAM ELYTRA — 2,500 PTS</div>
+          </div>
+        </div>
+
+        <!-- ROW A: PLAYER PROFILE (MATCHING DISCORD BOT FIELDS + PNG PHOTO) -->
+        <div class="flex items-stretch justify-between gap-3 pt-1 min-h-0">
+          <div class="flex-1 min-w-0 flex flex-col justify-between gap-2">
+            <!-- Name + Rank Header -->
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[10px] font-extrabold uppercase tracking-widest text-orange-400">PLAYER PROFILE</div>
+                <h1 id="obsPlayerIgn" class="text-2xl xl:text-3xl font-black uppercase tracking-tight text-white truncate leading-tight">ELYTRAxLEO</h1>
+              </div>
+              <div class="px-2.5 py-1 rounded-lg bg-slate-900 border border-orange-500/40 text-center shrink-0">
+                <div class="text-[9px] font-bold uppercase tracking-widest text-slate-400">RANK</div>
+                <div id="obsPlayerRank" class="text-lg font-black text-orange-400 tabular leading-none">#1</div>
+              </div>
+            </div>
+
+            <!-- Exact 6-Field Discord Bot Stats Grid -->
+            <div class="grid grid-cols-3 gap-1.5">
+              <div class="bg-slate-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 min-w-0">
+                <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400 truncate">In-Game Name</div>
+                <div id="obsStatIgn" class="text-xs font-extrabold text-white truncate mt-0.5">ELYTRAxLEO</div>
+              </div>
+              <div class="bg-slate-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 min-w-0">
+                <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400 truncate">Free Fire India UID</div>
+                <div id="obsStatUid" class="text-xs font-extrabold text-sky-300 tabular truncate mt-0.5">1849203456</div>
+              </div>
+              <div class="bg-slate-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 min-w-0">
+                <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400 truncate">Base Price</div>
+                <div id="obsStatBase" class="text-xs font-extrabold text-amber-300 tabular truncate mt-0.5">500 PTS</div>
+              </div>
+              <div class="bg-slate-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 min-w-0">
+                <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400 truncate">Points</div>
+                <div id="obsStatPoints" class="text-xs font-extrabold text-white tabular truncate mt-0.5">0 pts</div>
+              </div>
+              <div class="bg-slate-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 min-w-0">
+                <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400 truncate">Record (W / L)</div>
+                <div id="obsStatRecord" class="text-xs font-extrabold text-emerald-400 tabular truncate mt-0.5">0W - 0L (0.0%)</div>
+              </div>
+              <div class="bg-slate-950/90 border border-slate-800 rounded-lg px-2.5 py-1.5 min-w-0">
+                <div class="text-[9px] font-bold uppercase tracking-wider text-slate-400 truncate">Played / Hosted</div>
+                <div id="obsStatPlayed" class="text-xs font-extrabold text-slate-200 tabular truncate mt-0.5">0 / 0</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Player PNG Photo Frame -->
+          <div class="w-28 h-28 xl:w-36 xl:h-36 rounded-xl border border-slate-700 bg-slate-950 overflow-hidden shrink-0 flex items-center justify-center relative">
+            <img id="obsPlayerPhoto" src="" alt="Player" class="hidden w-full h-full object-cover" />
+            <div id="obsPlayerPhotoFallback" class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-b from-slate-800/80 to-slate-950 text-slate-500 p-2 text-center">
+              <svg class="w-10 h-10 text-slate-600" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+              <span class="text-[9px] font-bold uppercase tracking-widest mt-1">NO PHOTO</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ROW B: LIVE BID + HIGHEST BIDDER + COUNTDOWN TIMER -->
+        <div class="grid grid-cols-12 gap-2 shrink-0">
+          <div class="col-span-5 bg-slate-950/95 border border-slate-800 rounded-lg px-3 py-2 flex flex-col justify-center">
+            <div class="flex items-center justify-between">
+              <span class="text-[9px] font-bold uppercase tracking-widest text-slate-400">CURRENT BID</span>
+              <span id="obsBidCount" class="text-[9px] font-bold uppercase text-slate-500 tabular">0 BIDS</span>
+            </div>
+            <div class="flex items-baseline gap-1.5 mt-0.5">
+              <span id="obsCurrentBid" class="text-2xl xl:text-3xl font-black text-white tabular leading-none">500</span>
+              <span id="obsCurrency" class="text-[11px] font-extrabold uppercase tracking-widest text-orange-400">PTS</span>
+            </div>
+          </div>
+
+          <div id="obsLeaderCard" class="col-span-4 bg-slate-950/95 border border-slate-800 rounded-lg px-3 py-2 flex flex-col justify-center transition-all min-w-0">
+            <span class="text-[9px] font-bold uppercase tracking-widest text-slate-400">HIGHEST BIDDER</span>
+            <div id="obsLeaderTeam" class="text-sm xl:text-base font-black uppercase tracking-tight text-slate-400 truncate mt-0.5">NO BIDS YET</div>
+            <div id="obsLeaderCap" class="text-[10px] font-semibold text-slate-500 truncate">Waiting for bid</div>
+          </div>
+
+          <div class="col-span-3 bg-slate-950/95 border border-slate-800 rounded-lg px-3 py-2 flex flex-col justify-between">
+            <div class="flex items-center justify-between">
+              <span class="text-[9px] font-bold uppercase tracking-widest text-slate-400">TIMER</span>
+              <span id="obsTimerState" class="text-[9px] font-bold uppercase text-slate-500">READY</span>
+            </div>
+            <div id="obsTimerVal" class="text-2xl font-black text-sky-400 tabular leading-none my-0.5">20s</div>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+              <div id="obsTimerBar" class="h-full bg-sky-400 transition-all duration-200" style="width:100%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ROW C: TICKER -->
+        <div class="shrink-0 bg-slate-950/80 border border-slate-800/80 rounded px-2.5 py-1 flex items-center justify-between gap-2 text-[10px]">
+          <span class="font-bold uppercase tracking-widest text-slate-500 shrink-0">ACTIVITY</span>
+          <span id="obsTicker" class="text-slate-300 font-semibold truncate text-right">Lot ready for bidding</span>
+        </div>
+      </div>
+
+      <!-- BOTTOM CENTER: 2 EMBEDDED HOST FACECAMS (FIXED PROPORTION) -->
+      <div class="h-[29%] shrink-0 grid grid-cols-2 gap-2.5 min-h-0">
+        <div class="h-full rounded-xl border border-slate-700/70 bg-[#0d111c]/95 overflow-hidden flex flex-col min-h-0">
+          <div id="host1CamBox" class="flex-1 min-h-0 bg-slate-950 relative flex items-center justify-center overflow-hidden">
+            <span class="text-[10px] font-bold uppercase tracking-widest text-slate-600">HOST 1 CAM (AUTO VDO.NINJA)</span>
+          </div>
+          <div class="shrink-0 px-2.5 py-1 bg-[#0a0e18] border-t border-slate-800 flex items-center justify-between">
+            <span id="obsHost1Name" class="text-[11px] font-extrabold uppercase tracking-wider text-white truncate">HOST 1</span>
+            <span class="text-[9px] font-bold uppercase tracking-widest text-orange-400">AUCTIONEER</span>
+          </div>
+        </div>
+
+        <div class="h-full rounded-xl border border-slate-700/70 bg-[#0d111c]/95 overflow-hidden flex flex-col min-h-0">
+          <div id="host2CamBox" class="flex-1 min-h-0 bg-slate-950 relative flex items-center justify-center overflow-hidden">
+            <span class="text-[10px] font-bold uppercase tracking-widest text-slate-600">HOST 2 CAM (AUTO VDO.NINJA)</span>
+          </div>
+          <div class="shrink-0 px-2.5 py-1 bg-[#0a0e18] border-t border-slate-800 flex items-center justify-between">
+            <span id="obsHost2Name" class="text-[11px] font-extrabold uppercase tracking-wider text-white truncate">HOST 2</span>
+            <span class="text-[9px] font-bold uppercase tracking-widest text-sky-400">ANALYST</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: 3 CAPTAIN CAMS + PURSES (EXACT 3 EQUAL ROWS) -->
+    <div id="obsRightCol" class="col-span-3 h-full grid grid-rows-3 gap-2.5 min-h-0">
+      <!-- Rendered by JS -->
+    </div>
+
+    <!-- HIDDEN EMBEDDED ROOM AUDIO IFRAME FOR VDO.NINJA -->
+    <div id="vdoAudioContainer" class="hidden"></div>
+  </section>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 2: ADMIN-ONLY AUCTION CONTROL PANEL (?admin=1)       -->
+  <!-- ========================================================= -->
+  <section id="adminView" class="hidden w-full max-w-7xl mx-auto p-3 sm:p-4 space-y-3">
+
+    <!-- ADMIN HEADER + LIVE MINI-STATUS -->
+    <div class="bg-[#0d111c] border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-lg bg-slate-950 border border-slate-700 overflow-hidden shrink-0 flex items-center justify-center">
+          <img id="admMiniPhoto" src="" alt="" class="hidden w-full h-full object-cover" />
+          <span id="admMiniRank" class="text-xs font-black text-orange-400 tabular">#1</span>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span id="admMiniLot" class="px-1.5 py-0.5 rounded bg-orange-600/20 border border-orange-500/40 text-[10px] font-black text-orange-300 tabular">LOT 01/48</span>
+            <span id="admMiniIgn" class="text-sm font-black uppercase text-white truncate">ELYTRAxLEO</span>
+          </div>
+          <div class="text-xs text-slate-400 tabular mt-0.5">
+            Bid: <strong id="admMiniBid" class="text-white">500 PTS</strong> · Leader: <strong id="admMiniLeader" class="text-orange-400">None</strong> · Timer: <strong id="admMiniTimer" class="text-sky-400">20s</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="btnAdminSfx" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold uppercase bg-slate-800 text-slate-300 hover:text-white transition">SFX: Off</button>
+        <button id="btnExportAll" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold uppercase bg-slate-800 hover:bg-slate-700 text-slate-200 transition">Export JSON</button>
+        <button id="btnOpenReset" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-bold uppercase bg-red-950/80 border border-red-800/70 hover:bg-red-900 text-red-200 transition">Reset</button>
+      </div>
+    </div>
+
+    <!-- ADMIN TABS -->
+    <div class="flex flex-wrap items-center gap-1.5 border-b border-slate-800 pb-2">
+      <button data-admtab="console" class="adm-tab px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider bg-orange-600 text-white">Live Auction</button>
+      <button data-admtab="players" class="adm-tab px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider bg-slate-800 text-slate-300 hover:text-white">48 Players &amp; Photos</button>
+      <button data-admtab="teams" class="adm-tab px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider bg-slate-800 text-slate-300 hover:text-white">6 Teams &amp; Purses</button>
+      <button data-admtab="cams" class="adm-tab px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider bg-slate-800 text-slate-300 hover:text-white">Auto Facecams (VDO.Ninja)</button>
+      <button data-admtab="settings" class="adm-tab px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider bg-slate-800 text-slate-300 hover:text-white">Settings</button>
+    </div>
+
+    <!-- ADMIN TAB 1: LIVE AUCTION CONSOLE -->
+    <div id="admtab-console" class="adm-panel grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <!-- 6 Team Bid Buttons -->
+      <div class="lg:col-span-7 bg-[#0d111c] border border-slate-800 rounded-xl p-3.5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xs font-extrabold uppercase tracking-widest text-slate-300">Click Team to Place Bid</h2>
+          <div class="flex items-center gap-1">
+            <span class="text-[11px] text-slate-400 mr-1">Step:</span>
+            <button data-inc="50" class="inc-btn px-2 py-1 rounded text-xs font-bold bg-slate-800 text-slate-300 tabular">+50</button>
+            <button data-inc="100" class="inc-btn px-2 py-1 rounded text-xs font-bold bg-orange-600 text-white tabular">+100</button>
+            <button data-inc="250" class="inc-btn px-2 py-1 rounded text-xs font-bold bg-slate-800 text-slate-300 tabular">+250</button>
+            <button data-inc="500" class="inc-btn px-2 py-1 rounded text-xs font-bold bg-slate-800 text-slate-300 tabular">+500</button>
+          </div>
+        </div>
+
+        <div id="admTeamBidGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <!-- Rendered by JS -->
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800">
+          <select id="admCustomTeam" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-white"></select>
+          <input id="admCustomBid" type="number" min="0" step="50" placeholder="Custom bid" class="w-28 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white tabular" />
+          <button id="btnAdmCustomBid" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold uppercase bg-sky-600 hover:bg-sky-500 text-white">Set Bid</button>
+          <button id="btnAdmUndo" type="button" class="ml-auto px-3 py-1.5 rounded-lg text-xs font-bold uppercase bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Undo Bid</button>
+        </div>
+      </div>
+
+      <!-- Timer & Lot Resolution -->
+      <div class="lg:col-span-5 bg-[#0d111c] border border-slate-800 rounded-xl p-3.5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-extrabold uppercase tracking-widest text-slate-300">Timer &amp; Lot Controls</h2>
+          <span class="text-[11px] text-slate-500">Space: Timer · R: Reset</span>
+        </div>
+
+        <div class="grid grid-cols-4 gap-2">
+          <button id="btnAdmTimerToggle" type="button" class="col-span-2 py-2.5 rounded-lg text-xs font-black uppercase tracking-wider bg-sky-600 hover:bg-sky-500 text-white">Start Timer</button>
+          <button id="btnAdmTimerAdd5" type="button" class="py-2.5 rounded-lg text-xs font-bold uppercase bg-slate-800 hover:bg-slate-700 text-slate-200">+5s</button>
+          <button id="btnAdmTimerReset" type="button" class="py-2.5 rounded-lg text-xs font-bold uppercase bg-slate-800 hover:bg-slate-700 text-slate-200">Reset</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btnAdmSold" type="button" class="py-3 rounded-lg text-xs font-black uppercase tracking-widest bg-emerald-600 hover:bg-emerald-500 text-white">Mark Sold</button>
+          <button id="btnAdmUnsold" type="button" class="py-3 rounded-lg text-xs font-black uppercase tracking-widest bg-amber-600 hover:bg-amber-500 text-white">Mark Unsold</button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnAdmPrev" type="button" class="px-3 py-2 rounded-lg text-xs font-bold uppercase bg-slate-800 hover:bg-slate-700 text-slate-200">Prev</button>
+          <select id="admLotSelect" class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-semibold text-white"></select>
+          <button id="btnAdmNext" type="button" class="px-3 py-2 rounded-lg text-xs font-bold uppercase bg-orange-600 hover:bg-orange-500 text-white">Next</button>
+        </div>
+
+        <div class="flex items-center justify-between pt-1 text-xs">
+          <button id="btnAdmReopen" type="button" class="text-slate-400 hover:text-orange-400 underline underline-offset-2 font-semibold">Reopen Lot (Refund Purse)</button>
+          <span id="admWarn" class="text-amber-400 font-semibold"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN TAB 2: 48 PLAYERS & PNG PHOTOS -->
+    <div id="admtab-players" class="adm-panel hidden space-y-3">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+        <!-- Quick Edit Selected Player -->
+        <div class="lg:col-span-6 bg-[#0d111c] border border-slate-800 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold uppercase tracking-widest text-white">Edit Selected Player &amp; PNG Photo</h3>
+            <span id="editPlayerLotTag" class="text-xs font-bold text-orange-400 tabular">LOT #01</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[10px] uppercase text-slate-400 mb-0.5">In-Game Name</label>
+              <input id="epIgn" type="text" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-xs text-white font-bold" />
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase text-slate-400 mb-0.5">Free Fire India UID</label>
+              <input id="epUid" type="text" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-xs text-white tabular" />
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase text-slate-400 mb-0.5">Current Rank (#)</label>
+              <input id="epRank" type="number" min="1" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-xs text-white tabular" />
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase text-slate-400 mb-0.5">Points</label>
+              <input id="epPoints" type="number" min="0" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-xs text-white tabular" />
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase text-slate-400 mb-0.5">Wins (W)</label>
+              <input id="epWins" type="number" min="0" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-xs text-white tabular" />
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase text-slate-400 mb-0.5">Losses (L)</label>
+              <input id="epLosses" type="number" min="0" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-xs text-white tabular" />
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase text-slate-400 mb-0.5">Played</label>
+              <input id="epPlayed" type="number" min="0" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-xs text-white tabular" />
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase text-slate-400 mb-0.5">Hosted</label>
+              <input id="epHosted" type="number" min="0" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-xs text-white tabular" />
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase text-slate-400 mb-0.5">Base Price</label>
+              <input id="epBase" type="number" min="0" step="50" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-xs text-white tabular" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            <div>
+              <label class="block text-[10px] uppercase text-slate-400 mb-0.5">Upload Player PNG Photo</label>
+              <input id="epPhotoFile" type="file" accept="image/png,image/jpeg,image/webp" class="w-full text-[11px] text-slate-300 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-[11px] file:font-bold file:bg-slate-800 file:text-white hover:file:bg-slate-700" />
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase text-slate-400 mb-0.5">Or Paste Photo URL (PNG / Discord)</label>
+              <input id="epPhotoUrl" type="text" placeholder="https://..." class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1.5 text-xs text-white" />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <button id="btnClearPhoto" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold uppercase bg-slate-800 hover:bg-slate-700 text-slate-300">Clear Photo</button>
+            <button id="btnSavePlayerEdit" type="button" class="px-4 py-1.5 rounded-lg text-xs font-bold uppercase bg-orange-600 hover:bg-orange-500 text-white">Save Player</button>
+          </div>
+        </div>
+
+        <!-- Bulk CSV Import for all 48 Players -->
+        <div class="lg:col-span-6 bg-[#0d111c] border border-slate-800 rounded-xl p-3.5 flex flex-col justify-between gap-2">
+          <div>
+            <h3 class="text-xs font-extrabold uppercase tracking-widest text-white">Bulk Import 48 Players (CSV)</h3>
+            <p class="text-[11px] text-slate-400 mt-0.5">Columns: <code class="text-orange-300">IGN, UID, Rank, Points, Wins, Losses, Played, Hosted, BasePrice, PhotoURL</code></p>
+          </div>
+          <textarea id="bulkCsvBox" rows="6" placeholder="ELYTRAxLEO, 1849203456, 1, 420, 42, 12, 54, 10, 500, https://.../leo.png&#10;PLAYER_02, 2093847122, 2, 395, 38, 15, 53, 8, 500," class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-xs font-mono text-slate-200"></textarea>
+          <div class="flex items-center justify-between gap-2">
+            <label class="flex items-center gap-2 text-xs text-slate-300">
+              <input id="chkReplace48" type="checkbox" checked class="rounded bg-slate-900 border-slate-600" />
+              Replace current player list
+            </label>
+            <button id="btnRunCsvImport" type="button" class="px-4 py-1.5 rounded-lg text-xs font-bold uppercase bg-sky-600 hover:bg-sky-500 text-white">Import CSV</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 48-Player Searchable Table -->
+      <div class="bg-[#0d111c] border border-slate-800 rounded-xl overflow-hidden">
+        <div class="p-2.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <input id="playerSearchInput" type="text" placeholder="Search 48 players by IGN or UID..." class="w-64 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+          <span id="poolCountLabel" class="text-xs font-bold text-slate-400 tabular">48 Players</span>
+        </div>
+        <div class="max-h-80 overflow-y-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="sticky top-0 bg-slate-900 text-slate-400 uppercase text-[10px]">
+              <tr>
+                <th class="p-2">Rank</th>
+                <th class="p-2">Photo</th>
+                <th class="p-2">In-Game Name</th>
+                <th class="p-2">UID</th>
+                <th class="p-2">Points</th>
+                <th class="p-2">Record (W/L)</th>
+                <th class="p-2">Played/Host</th>
+                <th class="p-2">Status</th>
+                <th class="p-2 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="admPlayersTbody" class="divide-y divide-slate-800/80"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN TAB 3: 6 TEAMS & PURSES -->
+    <div id="admtab-teams" class="adm-panel hidden">
+      <div id="admTeamsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </div>
+
+    <!-- ADMIN TAB 4: EMBEDDED VDO.NINJA AUTO FACECAMS (NO MANUAL OBS SOURCES) -->
+    <div id="admtab-cams" class="adm-panel hidden bg-[#0d111c] border border-slate-800 rounded-xl p-4 space-y-4">
+      <div class="flex flex-wrap items-end justify-between gap-3 border-b border-slate-800 pb-3">
+        <div class="space-y-1">
+          <h3 class="text-sm font-black uppercase tracking-wider text-white">Auto-Embedded VDO.Ninja Facecams (1 OBS Source Total)</h3>
+          <p class="text-xs text-slate-400">Enter a unique Room Name below and click <strong>Connect Cams</strong>. All 6 captain cams + 2 host cams + room audio load automatically inside the single OBS overlay—zero manual OBS video sources needed.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="vdoRoomInput" type="text" placeholder="e.g. ArenaCircuitFF2026" class="w-52 bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs font-bold text-white" />
+          <button id="btnConnectVdo" type="button" class="px-4 py-1.5 rounded-lg text-xs font-bold uppercase bg-orange-600 hover:bg-orange-500 text-white">Connect Cams</button>
+          <button id="btnDisconnectVdo" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold uppercase bg-slate-800 hover:bg-slate-700 text-slate-300">Disable Cams</button>
+        </div>
+      </div>
+
+      <div id="vdoLinksGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+        <!-- Rendered by JS: 6 Captain Mobile Push Links + 2 Host Push Links + Director Link -->
+      </div>
+    </div>
+
+    <!-- ADMIN TAB 5: SETTINGS -->
+    <div id="admtab-settings" class="adm-panel hidden bg-[#0d111c] border border-slate-800 rounded-xl p-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Broadcast Title</label>
+          <input id="setTitle" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Currency Label</label>
+          <input id="setCurr" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Timer Duration (sec)</label>
+          <input id="setTimer" type="number" min="5" max="120" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white tabular" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Max Squad Size (48/6 = 8)</label>
+          <input id="setMaxSquad" type="number" min="1" max="15" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white tabular" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Host 1 Name</label>
+          <input id="setHost1" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Host 2 Name</label>
+          <input id="setHost2" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+        </div>
+        <div class="flex items-end">
+          <button id="btnSaveSet" type="button" class="w-full py-2 rounded-lg text-xs font-bold uppercase bg-orange-600 hover:bg-orange-500 text-white">Apply Settings</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FREE GITHUB PAGES SETUP MODAL (NO LOCALHOST, NO ORACLE, NO PAID) -->
+  <div id="deployModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#0d111c] border border-slate-700 rounded-xl max-w-xl w-full p-5 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+        <h3 class="text-sm font-black uppercase tracking-wider text-white">100% Free Setup (No Localhost, No Oracle, 1 OBS Source)</h3>
+        <button id="btnCloseDeploy" type="button" class="text-xs font-bold uppercase text-slate-400 hover:text-white">Close</button>
+      </div>
+      <div class="space-y-2.5 text-xs text-slate-300 leading-relaxed">
+        <p><strong class="text-white">Step 1 — Host free on GitHub Pages:</strong> Create a public GitHub repo (e.g. <code class="text-orange-300">ff-auction</code>), upload this file named <code class="text-orange-300">index.html</code>, and enable <strong>Settings - Pages - Main Branch</strong>. Your live free URL will be <code class="text-sky-300">https://YOUR-USERNAME.github.io/ff-auction/</code>.</p>
+        <p><strong class="text-white">Step 2 — Add 1 Browser Source in OBS:</strong> Add <code class="text-orange-300">https://YOUR-USERNAME.github.io/ff-auction/?obs=1</code> at <strong>1920x1080</strong> (enable <em>Control audio via OBS</em>). It is strictly locked to 16:9 with zero scrollbars.</p>
+        <p><strong class="text-white">Step 3 — Add Admin Control Dock in OBS:</strong> Go to <strong>Docks - Custom Browser Docks</strong> and add <code class="text-orange-300">https://YOUR-USERNAME.github.io/ff-auction/?admin=1</code>. Because both run inside OBS on the same GitHub Pages URL, bids, 48 players, PNG photos, and VDO.Ninja cams sync instantly.</p>
+        <p><strong class="text-white">Step 4 — Auto Facecams:</strong> Open the <strong>Auto Facecams (VDO.Ninja)</strong> tab in Admin, enter a Room Name, click <strong>Connect Cams</strong>, and send each captain their generated mobile link. All 8 facecams appear inside the overlay automatically.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESET CONFIRM MODAL -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#0d111c] border border-slate-700 rounded-xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <h3 class="text-sm font-black uppercase tracking-wider text-white">Reset Auction Bids &amp; Purses?</h3>
+      <p class="text-xs text-slate-300">Restores all 6 team purses and sets all 48 players back to pending (your player names, UIDs, stats, and PNG photos are kept).</p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="btnCancelReset" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold uppercase bg-slate-800 text-slate-200">Cancel</button>
+        <button id="btnDoReset" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold uppercase bg-red-600 hover:bg-red-500 text-white">Reset Bids</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-4 right-4 z-50 bg-slate-900 border border-orange-500/70 text-white px-4 py-2 rounded-lg shadow-xl text-xs font-semibold"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'arena_circuit_ff_auction_v2_48';
+      let channel = null;
+      try {
+        if ('BroadcastChannel' in window) {
+          channel = new BroadcastChannel('arena_circuit_ff_sync_v2');
+        }
+      } catch (e) {}
+
+      const params = new URLSearchParams(window.location.search);
+      const urlObs = params.get('obs') === '1';
+      const urlAdmin = params.get('admin') === '1';
+
+      function buildDefault48Players() {
+        const list = [
+          { id: 'p1', rank: 1, ign: 'ELYTRAxLEO', uid: '1849203456', points: 0, wins: 0, losses: 0, played: 0, hosted: 0, basePrice: 500, photo: '', status: 'pending', soldTo: null, soldPrice: 0 }
+        ];
+        for (let i = 2; i <= 48; i++) {
+          const num = String(i).padStart(2, '0');
+          list.push({
+            id: 'p' + i,
+            rank: i,
+            ign: `PLAYER_${num}`,
+            uid: String(1849203456 + i * 117),
+            points: 0,
+            wins: 0,
+            losses: 0,
+            played: 0,
+            hosted: 0,
+            basePrice: i <= 12 ? 500 : (i <= 24 ? 400 : (i <= 36 ? 300 : 200)),
+            photo: '',
+            status: 'pending',
+            soldTo: null,
+            soldPrice: 0
+          });
+        }
+        return list;
+      }
+
+      const DEFAULT_STATE = {
+        settings: {
+          title: 'ARENA CIRCUIT FF | FREE FIRE INDIA | AUCTION',
+          currency: 'PTS',
+          timerDuration: 20,
+          maxSquad: 8,
+          host1: 'HOST 1',
+          host2: 'HOST 2'
+        },
+        vdo: {
+          enabled: false,
+          room: ''
+        },
+        teams: [
+          { id: 't1', name: 'TEAM ELYTRA', captain: 'CAPTAIN 1', color: '#f97316', startPurse: 10000, purse: 10000 },
+          { id: 't2', name: 'CRIMSON VANGUARD', captain: 'CAPTAIN 2', color: '#ef4444', startPurse: 10000, purse: 10000 },
+          { id: 't3', name: 'APEX SYNDICATE', captain: 'CAPTAIN 3', color: '#38bdf8', startPurse: 10000, purse: 10000 },
+          { id: 't4', name: 'NOVA PHANTOMS', captain: 'CAPTAIN 4', color: '#a855f7', startPurse: 10000, purse: 10000 },
+          { id: 't5', name: 'IRONCLAD FOUR', captain: 'CAPTAIN 5', color: '#10b981', startPurse: 10000, purse: 10000 },
+          { id: 't6', name: 'SOLARIS SQUAD', captain: 'CAPTAIN 6', color: '#eab308', startPurse: 10000, purse: 10000 }
+        ],
+        players: buildDefault48Players(),
+        currentIndex: 0,
+        currentBid: 500,
+        highestBidderId: null,
+        bidHistory: [],
+        timerRemaining: 20,
+        timerRunning: false,
+        bidIncrement: 100,
+        lastActivity: 'Lot #01 ready for bidding'
+      };
+
+      let state = loadState();
+      let activeView = urlAdmin ? 'admin' : 'obs';
+      let timerInterval = null;
+      let soundEnabled = false;
+      let audioCtx = null;
+      let lastVdoSignature = '';
+
+      function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && Array.isArray(p.teams) && Array.isArray(p.players)) return p;
+          }
+        } catch (e) {}
+        return clone(DEFAULT_STATE);
+      }
+
+      function saveAndSync() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          showToast('Storage full: use smaller PNGs or image URLs.');
+        }
+        if (channel) {
+          try { channel.postMessage({ type: 'SYNC_V2', state }); } catch (e) {}
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function fmtNum(n) { return Number(n || 0).toLocaleString('en-IN'); }
+
+      function formatRecord(p) {
+        const w = Number(p.wins || 0);
+        const l = Number(p.losses || 0);
+        const total = w + l;
+        const pct = total > 0 ? ((w / total) * 100).toFixed(1) : '0.0';
+        return `${w}W - ${l}L (${pct}%)`;
+      }
+
+      function getCurrentPlayer() {
+        if (!state.players.length) return null;
+        state.currentIndex = Math.max(0, Math.min(state.players.length - 1, state.currentIndex));
+        return state.players[state.currentIndex];
+      }
+
+      function getTeamById(id) { return state.teams.find(t => t.id === id) || null; }
+      function getTeamRoster(teamId) { return state.players.filter(p => p.status === 'sold' && p.soldTo === teamId); }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.add('hidden'), 2400);
+      }
+
+      function playTone(freq, ms, type) {
+        if (!soundEnabled) return;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) audioCtx = new Ctx();
+          }
+          if (!audioCtx) return;
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + ms / 1000);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + ms / 1000);
+        } catch (e) {}
+      }
+
+      function clearTimerLoop() {
+        if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      }
+
+      function syncTimerLoop() {
+        clearTimerLoop();
+        if (state.timerRunning && !urlObs) {
+          timerInterval = setInterval(() => {
+            if (state.timerRemaining > 0) {
+              state.timerRemaining -= 1;
+              if (state.timerRemaining <= 5 && state.timerRemaining > 0) playTone(880, 90, 'triangle');
+              if (state.timerRemaining === 0) {
+                state.timerRunning = false;
+                clearTimerLoop();
+                playTone(440, 300, 'sawtooth');
+              }
+              saveAndSync();
+              renderAll();
+            } else {
+              state.timerRunning = false;
+              clearTimerLoop();
+              saveAndSync();
+              renderAll();
+            }
+          }, 1000);
+        }
+      }
+
+      /* ========================================================= */
+      /* AUCTION ENGINE ACTIONS                                    */
+      /* ========================================================= */
+      function loadLot(idx) {
+        if (!state.players.length) return;
+        state.currentIndex = Math.max(0, Math.min(state.players.length - 1, idx));
+        const p = getCurrentPlayer();
+        state.timerRunning = false;
+        clearTimerLoop();
+        state.timerRemaining = state.settings.timerDuration;
+        if (p.status === 'sold') {
+          state.currentBid = p.soldPrice;
+          state.highestBidderId = p.soldTo;
+          state.bidHistory = [];
+          const t = getTeamById(p.soldTo);
+          state.lastActivity = `SOLD to ${t ? t.name : 'Team'} for ${fmtNum(p.soldPrice)} ${state.settings.currency}`;
+        } else if (p.status === 'unsold') {
+          state.currentBid = p.basePrice;
+          state.highestBidderId = null;
+          state.bidHistory = [];
+          state.lastActivity = `Marked UNSOLD — ${p.ign}`;
+        } else {
+          state.currentBid = p.basePrice;
+          state.highestBidderId = null;
+          state.bidHistory = [];
+          state.lastActivity = `Lot #${String(state.currentIndex + 1).padStart(2, '0')} (${p.ign}) opened at ${fmtNum(p.basePrice)} ${state.settings.currency}`;
+        }
+        saveAndSync();
+        renderAll();
+      }
+
+      function placeBid(teamId, customAmt) {
+        const p = getCurrentPlayer();
+        const warn = document.getElementById('admWarn');
+        if (warn) warn.textContent = '';
+        if (!p || p.status !== 'pending') {
+          showToast('Lot already finalized. Reopen to bid.');
+          return;
+        }
+        const team = getTeamById(teamId);
+        if (!team) return;
+        const roster = getTeamRoster(teamId);
+        if (roster.length >= state.settings.maxSquad) {
+          if (warn) warn.textContent = `${team.name} squad is full.`;
+          return;
+        }
+        const nextAmt = (typeof customAmt === 'number' && !Number.isNaN(customAmt))
+          ? customAmt
+          : (state.highestBidderId === null ? p.basePrice : state.currentBid + state.bidIncrement);
+
+        if (nextAmt < p.basePrice) {
+          if (warn) warn.textContent = `Below base price (${fmtNum(p.basePrice)}).`;
+          return;
+        }
+        if (nextAmt > team.purse) {
+          if (warn) warn.textContent = `${team.name} has ${fmtNum(team.purse)} left.`;
+          return;
+        }
+
+        state.bidHistory.push({ prevBid: state.currentBid, prevBidderId: state.highestBidderId, teamId, amount: nextAmt });
+        state.currentBid = nextAmt;
+        state.highestBidderId = teamId;
+        state.lastActivity = `${team.name} bid ${fmtNum(nextAmt)} ${state.settings.currency}`;
+        if (state.timerRunning && state.timerRemaining < 10) {
+          state.timerRemaining = Math.min(state.settings.timerDuration, 10);
+        }
+        playTone(640, 80, 'sine');
+        saveAndSync();
+        renderAll();
+      }
+
+      function undoBid() {
+        const p = getCurrentPlayer();
+        if (!p || p.status !== 'pending' || !state.bidHistory.length) {
+          showToast('No active bid to undo.');
+          return;
+        }
+        const last = state.bidHistory.pop();
+        state.currentBid = last.prevBid;
+        state.highestBidderId = last.prevBidderId;
+        const prevT = getTeamById(last.prevBidderId);
+        state.lastActivity = prevT ? `Reverted to ${prevT.name} (${fmtNum(state.currentBid)})` : `Reverted to base (${fmtNum(p.basePrice)})`;
+        saveAndSync();
+        renderAll();
+      }
+
+      function markSold() {
+        const p = getCurrentPlayer();
+        if (!p || p.status !== 'pending') return;
+        if (!state.highestBidderId) { showToast('Place a bid before marking SOLD.'); return; }
+        const team = getTeamById(state.highestBidderId);
+        if (!team || team.purse < state.currentBid) { showToast('Insufficient team purse.'); return; }
+        team.purse -= state.currentBid;
+        p.status = 'sold';
+        p.soldTo = team.id;
+        p.soldPrice = state.currentBid;
+        state.timerRunning = false;
+        clearTimerLoop();
+        state.lastActivity = `SOLD: ${p.ign} to ${team.name} (${fmtNum(p.soldPrice)} ${state.settings.currency})`;
+        playTone(523, 140, 'triangle');
+        setTimeout(() => playTone(784, 240, 'triangle'), 120);
+        saveAndSync();
+        renderAll();
+      }
+
+      function markUnsold() {
+        const p = getCurrentPlayer();
+        if (!p || p.status !== 'pending') return;
+        p.status = 'unsold';
+        p.soldTo = null;
+        p.soldPrice = 0;
+        state.highestBidderId = null;
+        state.timerRunning = false;
+        clearTimerLoop();
+        state.lastActivity = `UNSOLD: ${p.ign}`;
+        playTone(260, 220, 'sawtooth');
+        saveAndSync();
+        renderAll();
+      }
+
+      function reopenLot() {
+        const p = getCurrentPlayer();
+        if (!p) return;
+        if (p.status === 'sold' && p.soldTo) {
+          const team = getTeamById(p.soldTo);
+          if (team) team.purse += p.soldPrice;
+        }
+        p.status = 'pending';
+        p.soldTo = null;
+        p.soldPrice = 0;
+        loadLot(state.currentIndex);
+        showToast(`Reopened ${p.ign}.`);
+      }
+
+      /* ========================================================= */
+      /* VDO.NINJA EMBEDDED IFRAMES (ZERO MANUAL OBS CAM SETUP)    */
+      /* ========================================================= */
+      function sanitizeRoom(r) {
+        return String(r || '').replace(/[^a-zA-Z0-9_-]/g, '');
+      }
+
+      function getVdoViewUrl(streamId) {
+        const room = sanitizeRoom(state.vdo.room);
+        return `https://vdo.ninja/?view=${encodeURIComponent(streamId)}&room=${encodeURIComponent(room)}&solo&noaudio&cleanoutput&cover`;
+      }
+
+      function getVdoPushUrl(streamId, isHost) {
+        const room = sanitizeRoom(state.vdo.room);
+        const q = isHost ? 'quality=1&maxbitrate=1200' : 'quality=2&maxbitrate=600&audiobitrate=32';
+        return `https://vdo.ninja/?push=${encodeURIComponent(streamId)}&room=${encodeURIComponent(room)}&${q}&autostart`;
+      }
+
+      function syncVdoEmbeds() {
+        const room = sanitizeRoom(state.vdo.room);
+        const sig = state.vdo.enabled && room ? `ON:${room}` : 'OFF';
+        if (sig === lastVdoSignature) return;
+        lastVdoSignature = sig;
+
+        // Hosts
+        const h1 = document.getElementById('host1CamBox');
+        const h2 = document.getElementById('host2CamBox');
+        const audioWrap = document.getElementById('vdoAudioContainer');
+
+        if (state.vdo.enabled && room) {
+          h1.innerHTML = `<iframe class="vdo-iframe" allow="autoplay;camera;microphone;fullscreen" src="${getVdoViewUrl('host1')}"></iframe>`;
+          h2.innerHTML = `<iframe class="vdo-iframe" allow="autoplay;camera;microphone;fullscreen" src="${getVdoViewUrl('host2')}"></iframe>`;
+          audioWrap.innerHTML = `<iframe class="vdo-iframe" allow="autoplay" src="https://vdo.ninja/?room=${encodeURIComponent(room)}&scene&novideo"></iframe>`;
+        } else {
+          h1.innerHTML = `<span class="text-[10px] font-bold uppercase tracking-widest text-slate-600">HOST 1 CAM (AUTO VDO.NINJA)</span>`;
+          h2.innerHTML = `<span class="text-[10px] font-bold uppercase tracking-widest text-slate-600">HOST 2 CAM (AUTO VDO.NINJA)</span>`;
+          audioWrap.innerHTML = '';
+        }
+      }
+
+      /* ========================================================= */
+      /* RENDER OBS OVERLAY (STRICT 100VH, ZERO SCROLL)            */
+      /* ========================================================= */
+      function buildObsTeamSlotsOnce() {
+        const left = document.getElementById('obsLeftCol');
+        const right = document.getElementById('obsRightCol');
+        if (left.children.length === 3 && right.children.length === 3) return;
+
+        function slotShell(team, idx) {
+          return `
+            <div id="obsTeamCard_${team.id}" class="h-full rounded-xl border border-slate-700/70 bg-[#0d111c]/95 overflow-hidden flex flex-col min-h-0 transition-all">
+              <div id="obsCamBox_${team.id}" class="flex-1 min-h-0 bg-slate-950 relative flex items-center justify-center overflow-hidden">
+                <span class="text-[10px] font-bold uppercase tracking-widest text-slate-600">CAPTAIN ${idx} CAM</span>
+              </div>
+              <div class="shrink-0 px-2.5 py-1.5 bg-[#0a0e18] border-t border-slate-800 space-y-1">
+                <div class="flex items-center justify-between gap-1.5">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <span id="obsDot_${team.id}" class="w-2.5 h-2.5 rounded-sm shrink-0"></span>
+                    <span id="obsName_${team.id}" class="text-xs font-black uppercase tracking-wide text-white truncate"></span>
+                  </div>
+                  <span id="obsSlots_${team.id}" class="text-[10px] font-bold text-slate-400 tabular shrink-0"></span>
+                </div>
+                <div class="flex items-baseline justify-between gap-1.5">
+                  <span id="obsCap_${team.id}" class="text-[10px] font-semibold uppercase text-slate-400 truncate"></span>
+                  <span id="obsPurse_${team.id}" class="text-sm font-black text-white tabular shrink-0"></span>
+                </div>
+                <div class="w-full h-1 bg-slate-800 rounded-full overflow-hidden">
+                  <div id="obsBar_${team.id}" class="h-full transition-all duration-300" style="width:100%"></div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        left.innerHTML = state.teams.slice(0, 3).map((t, i) => slotShell(t, i + 1)).join('');
+        right.innerHTML = state.teams.slice(3, 6).map((t, i) => slotShell(t, i + 4)).join('');
+      }
+
+      let lastCapVdoSig = '';
+      function syncCaptainVdoIframes() {
+        const room = sanitizeRoom(state.vdo.room);
+        const sig = state.vdo.enabled && room ? `ON:${room}` : 'OFF';
+        if (sig === lastCapVdoSig) return;
+        lastCapVdoSig = sig;
+        state.teams.forEach((t, i) => {
+          const box = document.getElementById(`obsCamBox_${t.id}`);
+          if (!box) return;
+          if (state.vdo.enabled && room) {
+            box.innerHTML = `<iframe class="vdo-iframe" allow="autoplay;camera;microphone;fullscreen" src="${getVdoViewUrl('cap' + (i + 1))}"></iframe>`;
+          } else {
+            box.innerHTML = `<span class="text-[10px] font-bold uppercase tracking-widest text-slate-600">CAPTAIN ${i + 1} CAM</span>`;
+          }
+        });
+      }
+
+      function renderObsOverlay() {
+        buildObsTeamSlotsOnce();
+        syncVdoEmbeds();
+        syncCaptainVdoIframes();
+
+        document.getElementById('obsTitle').textContent = state.settings.title;
+        document.getElementById('obsHost1Name').textContent = state.settings.host1;
+        document.getElementById('obsHost2Name').textContent = state.settings.host2;
+        document.getElementById('obsCurrency').textContent = state.settings.currency;
+
+        const soldCount = state.players.filter(p => p.status === 'sold').length;
+        document.getElementById('obsLotBadge').textContent = `LOT ${String(state.currentIndex + 1).padStart(2, '0')} / ${state.players.length}`;
+        document.getElementById('obsSoldBadge').textContent = `SOLD: ${soldCount}/${state.players.length}`;
+
+        // Update 6 team cards without tearing down embedded VDO iframes!
+        state.teams.forEach(t => {
+          const roster = getTeamRoster(t.id);
+          const isLeader = state.highestBidderId === t.id;
+          const pct = t.startPurse > 0 ? Math.max(0, Math.min(100, (t.purse / t.startPurse) * 100)) : 0;
+          const card = document.getElementById(`obsTeamCard_${t.id}`);
+          if (card) {
+            card.style.setProperty('--team-color', t.color);
+            card.classList.toggle('leading-glow', isLeader);
+          }
+          document.getElementById(`obsDot_${t.id}`).style.backgroundColor = t.color;
+          document.getElementById(`obsName_${t.id}`).textContent = t.name;
+          document.getElementById(`obsCap_${t.id}`).textContent = t.captain;
+          document.getElementById(`obsSlots_${t.id}`).textContent = `${roster.length}/${state.settings.maxSquad}`;
+          document.getElementById(`obsPurse_${t.id}`).textContent = `${fmtNum(t.purse)} ${state.settings.currency}`;
+          const bar = document.getElementById(`obsBar_${t.id}`);
+          bar.style.width = `${pct}%`;
+          bar.style.backgroundColor = t.color;
+        });
+
+        // Player Profile Card
+        const p = getCurrentPlayer();
+        if (p) {
+          document.getElementById('obsPlayerIgn').textContent = p.ign;
+          document.getElementById('obsPlayerRank').textContent = `#${p.rank}`;
+          document.getElementById('obsStatIgn').textContent = p.ign;
+          document.getElementById('obsStatUid').textContent = p.uid || 'N/A';
+          document.getElementById('obsStatBase').textContent = `${fmtNum(p.basePrice)} ${state.settings.currency}`;
+          document.getElementById('obsStatPoints').textContent = `${fmtNum(p.points)} pts`;
+          document.getElementById('obsStatRecord').textContent = formatRecord(p);
+          document.getElementById('obsStatPlayed').textContent = `${Number(p.played || 0)} / ${Number(p.hosted || 0)}`;
+
+          const imgEl = document.getElementById('obsPlayerPhoto');
+          const fbEl = document.getElementById('obsPlayerPhotoFallback');
+          if (p.photo) {
+            imgEl.src = p.photo;
+            imgEl.classList.remove('hidden');
+            fbEl.classList.add('hidden');
+          } else {
+            imgEl.classList.add('hidden');
+            fbEl.classList.remove('hidden');
+          }
+
+          document.getElementById('obsCurrentBid').textContent = fmtNum(state.currentBid);
+          document.getElementById('obsBidCount').textContent = `${state.bidHistory.length} ${state.bidHistory.length === 1 ? 'BID' : 'BIDS'}`;
+          document.getElementById('obsTicker').textContent = state.lastActivity;
+
+          const leader = getTeamById(state.highestBidderId);
+          const lCard = document.getElementById('obsLeaderCard');
+          const lTeam = document.getElementById('obsLeaderTeam');
+          const lCap = document.getElementById('obsLeaderCap');
+          if (leader) {
+            lCard.style.borderColor = leader.color;
+            lTeam.textContent = leader.name;
+            lTeam.style.color = leader.color;
+            lCap.textContent = leader.captain;
+          } else {
+            lCard.style.borderColor = '';
+            lTeam.textContent = 'NO BIDS YET';
+            lTeam.style.color = '#94a3b8';
+            lCap.textContent = 'Waiting for bid';
+          }
+
+          const stamp = document.getElementById('obsStamp');
+          const sBox = document.getElementById('obsStampBox');
+          const sLab = document.getElementById('obsStampLabel');
+          const sSub = document.getElementById('obsStampSub');
+          if (p.status === 'sold') {
+            const wt = getTeamById(p.soldTo);
+            stamp.classList.remove('hidden');
+            sBox.className = 'stamp-animate border-4 border-emerald-400 bg-emerald-950/90 text-emerald-300 rounded-lg px-7 py-3 text-center shadow-2xl';
+            sLab.textContent = 'SOLD';
+            sSub.textContent = `${wt ? wt.name : 'TEAM'} — ${fmtNum(p.soldPrice)} ${state.settings.currency}`;
+          } else if (p.status === 'unsold') {
+            stamp.classList.remove('hidden');
+            sBox.className = 'stamp-animate border-4 border-amber-400 bg-amber-950/90 text-amber-300 rounded-lg px-7 py-3 text-center shadow-2xl';
+            sLab.textContent = 'UNSOLD';
+            sSub.textContent = `${p.ign} — PASSED`;
+          } else {
+            stamp.classList.add('hidden');
+          }
+        }
+
+        // Timer
+        const tVal = document.getElementById('obsTimerVal');
+        const tBar = document.getElementById('obsTimerBar');
+        const tSt = document.getElementById('obsTimerState');
+        const maxD = Math.max(1, state.settings.timerDuration);
+        const pct = Math.max(0, Math.min(100, (state.timerRemaining / maxD) * 100));
+        tVal.textContent = `${state.timerRemaining}s`;
+        tBar.style.width = `${pct}%`;
+        tVal.classList.remove('text-sky-400', 'text-amber-400', 'text-red-500', 'timer-critical');
+        tBar.classList.remove('bg-sky-400', 'bg-amber-400', 'bg-red-500');
+        if (state.timerRemaining <= 5) {
+          tVal.classList.add('text-red-500');
+          if (state.timerRunning) tVal.classList.add('timer-critical');
+          tBar.classList.add('bg-red-500');
+        } else if (state.timerRemaining <= 10) {
+          tVal.classList.add('text-amber-400');
+          tBar.classList.add('bg-amber-400');
+        } else {
+          tVal.classList.add('text-sky-400');
+          tBar.classList.add('bg-sky-400');
+        }
+        tSt.textContent = state.timerRunning ? 'LIVE' : (state.timerRemaining === 0 ? 'TIME UP' : 'PAUSED');
+      }
+
+      /* ========================================================= */
+      /* RENDER ADMIN PANEL (?admin=1)                             */
+      /* ========================================================= */
+      function renderAdmin() {
+        if (urlObs) return;
+        const p = getCurrentPlayer();
+        const leader = getTeamById(state.highestBidderId);
+
+        if (p) {
+          document.getElementById('admMiniLot').textContent = `LOT ${String(state.currentIndex + 1).padStart(2, '0')}/${state.players.length}`;
+          document.getElementById('admMiniIgn').textContent = p.ign;
+          document.getElementById('admMiniBid').textContent = `${fmtNum(state.currentBid)} ${state.settings.currency}`;
+          document.getElementById('admMiniLeader').textContent = leader ? leader.name : 'None';
+          document.getElementById('admMiniTimer').textContent = `${state.timerRemaining}s`;
+          const mImg = document.getElementById('admMiniPhoto');
+          const mRk = document.getElementById('admMiniRank');
+          if (p.photo) {
+            mImg.src = p.photo;
+            mImg.classList.remove('hidden');
+            mRk.classList.add('hidden');
+          } else {
+            mImg.classList.add('hidden');
+            mRk.classList.remove('hidden');
+            mRk.textContent = `#${p.rank}`;
+          }
+
+          // Sync player editor inputs if user isn't actively typing in them
+          const activeId = document.activeElement ? document.activeElement.id : '';
+          if (!activeId.startsWith('ep')) {
+            document.getElementById('editPlayerLotTag').textContent = `LOT #${String(state.currentIndex + 1).padStart(2, '0')}`;
+            document.getElementById('epIgn').value = p.ign;
+            document.getElementById('epUid').value = p.uid;
+            document.getElementById('epRank').value = p.rank;
+            document.getElementById('epPoints').value = p.points;
+            document.getElementById('epWins').value = p.wins;
+            document.getElementById('epLosses').value = p.losses;
+            document.getElementById('epPlayed').value = p.played;
+            document.getElementById('epHosted').value = p.hosted;
+            document.getElementById('epBase').value = p.basePrice;
+            document.getElementById('epPhotoUrl').value = p.photo && !p.photo.startsWith('data:') ? p.photo : '';
+          }
+        }
+
+        // Team Bid Buttons
+        const nextAmt = p ? (state.highestBidderId === null ? p.basePrice : state.currentBid + state.bidIncrement) : 0;
+        document.getElementById('admTeamBidGrid').innerHTML = state.teams.map(t => {
+          const roster = getTeamRoster(t.id);
+          const full = roster.length >= state.settings.maxSquad;
+          const broke = t.purse < nextAmt;
+          const disabled = !p || p.status !== 'pending' || full || broke;
+          const isLeader = state.highestBidderId === t.id;
+          return `
+            <button data-bid-team="${t.id}" ${disabled ? 'disabled' : ''}
+              class="text-left p-2.5 rounded-lg border transition flex flex-col gap-1 ${disabled ? 'opacity-45 cursor-not-allowed bg-slate-900/50 border-slate-800' : 'bg-slate-900 hover:bg-slate-800 border-slate-700 hover:border-orange-500/70'} ${isLeader ? 'ring-1 ring-orange-400' : ''}">
+              <div class="flex items-center justify-between gap-1">
+                <span class="flex items-center gap-1.5 min-w-0">
+                  <span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background-color:${t.color}"></span>
+                  <span class="text-xs font-extrabold uppercase text-white truncate">${escapeHtml(t.name)}</span>
+                </span>
+                <span class="text-[10px] font-bold text-slate-400 tabular">${roster.length}/${state.settings.maxSquad}</span>
+              </div>
+              <div class="flex items-center justify-between text-[11px] tabular">
+                <span class="text-slate-400">${fmtNum(t.purse)}</span>
+                <span class="font-black text-orange-400">${disabled ? (full ? 'FULL' : 'LOW') : `BID ${fmtNum(nextAmt)}`}</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        // Step buttons
+        document.querySelectorAll('.inc-btn').forEach(b => {
+          const active = Number(b.dataset.inc) === state.bidIncrement;
+          b.className = active
+            ? 'inc-btn px-2 py-1 rounded text-xs font-bold bg-orange-600 text-white tabular'
+            : 'inc-btn px-2 py-1 rounded text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 tabular';
+        });
+
+        // Custom bid select
+        const cSel = document.getElementById('admCustomTeam');
+        const prevC = cSel.value;
+        cSel.innerHTML = state.teams.map(t => `<option value="${t.id}">${escapeHtml(t.name)} (${fmtNum(t.purse)})</option>`).join('');
+        if (prevC && state.teams.some(t => t.id === prevC)) cSel.value = prevC;
+
+        // Timer btn
+        const tBtn = document.getElementById('btnAdmTimerToggle');
+        tBtn.textContent = state.timerRunning ? 'Pause Timer' : 'Start Timer';
+        tBtn.className = state.timerRunning
+          ? 'col-span-2 py-2.5 rounded-lg text-xs font-black uppercase tracking-wider bg-amber-600 hover:bg-amber-500 text-white'
+          : 'col-span-2 py-2.5 rounded-lg text-xs font-black uppercase tracking-wider bg-sky-600 hover:bg-sky-500 text-white';
+
+        // Lot select
+        document.getElementById('admLotSelect').innerHTML = state.players.map((pl, i) => {
+          const st = pl.status === 'sold' ? '[SOLD]' : (pl.status === 'unsold' ? '[UNSOLD]' : '');
+          return `<option value="${i}" ${i === state.currentIndex ? 'selected' : ''}>#${String(i + 1).padStart(2, '0')} ${escapeHtml(pl.ign)} ${st}</option>`;
+        }).join('');
+
+        // 48 Players Table
+        const q = (document.getElementById('playerSearchInput').value || '').trim().toLowerCase();
+        const filtered = state.players.map((pl, idx) => ({ pl, idx })).filter(({ pl }) =>
+          !q || pl.ign.toLowerCase().includes(q) || String(pl.uid).toLowerCase().includes(q)
+        );
+        document.getElementById('poolCountLabel').textContent = `${filtered.length} / ${state.players.length} Players`;
+        document.getElementById('admPlayersTbody').innerHTML = filtered.map(({ pl, idx }) => {
+          const stCls = pl.status === 'sold' ? 'text-emerald-400' : (pl.status === 'unsold' ? 'text-amber-400' : 'text-sky-400');
+          const thumb = pl.photo
+            ? `<img src="${escapeHtml(pl.photo)}" class="w-7 h-7 rounded object-cover border border-slate-700" alt="" />`
+            : `<span class="inline-block w-7 h-7 rounded bg-slate-800 border border-slate-700 text-[9px] text-slate-500 text-center leading-7">--</span>`;
+          return `
+            <tr class="${idx === state.currentIndex ? 'bg-orange-500/10' : 'hover:bg-slate-900/60'}">
+              <td class="p-2 font-bold text-orange-400 tabular">#${pl.rank}</td>
+              <td class="p-2">${thumb}</td>
+              <td class="p-2 font-bold text-white">${escapeHtml(pl.ign)}</td>
+              <td class="p-2 tabular text-slate-400">${escapeHtml(pl.uid)}</td>
+              <td class="p-2 tabular text-slate-200">${fmtNum(pl.points)} pts</td>
+              <td class="p-2 tabular text-emerald-400">${formatRecord(pl)}</td>
+              <td class="p-2 tabular text-slate-300">${pl.played} / ${pl.hosted}</td>
+              <td class="p-2 uppercase font-bold ${stCls}">${pl.status}</td>
+              <td class="p-2 text-right">
+                <button data-select-lot="${idx}" class="px-2 py-1 rounded bg-slate-800 hover:bg-orange-600 text-[11px] font-bold uppercase text-white transition">Load / Edit</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        // Teams Grid
+        document.getElementById('admTeamsGrid').innerHTML = state.teams.map(t => {
+          const roster = getTeamRoster(t.id);
+          const rHtml = roster.length
+            ? roster.map(r => `<div class="flex justify-between text-[11px] bg-slate-950 px-2 py-1 rounded border border-slate-800"><span class="font-bold text-white">${escapeHtml(r.ign)}</span><span class="tabular text-emerald-400 font-bold">${fmtNum(r.soldPrice)}</span></div>`).join('')
+            : '<div class="text-[11px] text-slate-500 italic">No players yet</div>';
+          return `
+            <div class="bg-[#0d111c] border border-slate-800 rounded-xl p-3 space-y-2" data-team-ed="${t.id}">
+              <div class="flex items-center gap-2">
+                <input type="color" value="${t.color}" data-f="color" class="w-7 h-7 bg-transparent border-0 cursor-pointer" />
+                <input type="text" value="${escapeHtml(t.name)}" data-f="name" class="flex-1 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs font-bold text-white" />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[10px] uppercase text-slate-400">Captain</label>
+                  <input type="text" value="${escapeHtml(t.captain)}" data-f="captain" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs text-white" />
+                </div>
+                <div>
+                  <label class="block text-[10px] uppercase text-slate-400">Purse</label>
+                  <input type="number" min="0" step="100" value="${t.purse}" data-f="purse" class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs text-white tabular" />
+                </div>
+              </div>
+              <div class="space-y-1 pt-1 border-t border-slate-800">
+                <div class="text-[10px] font-bold uppercase text-slate-400">Roster (${roster.length}/${state.settings.maxSquad})</div>
+                <div class="max-h-28 overflow-y-auto space-y-1">${rHtml}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // VDO Links Grid
+        const room = sanitizeRoom(state.vdo.room);
+        if (document.activeElement !== document.getElementById('vdoRoomInput')) {
+          document.getElementById('vdoRoomInput').value = state.vdo.room;
+        }
+        const vdoGrid = document.getElementById('vdoLinksGrid');
+        if (room) {
+          const items = [
+            ...state.teams.map((t, i) => ({ label: `Captain ${i + 1} (${t.name}) — Mobile Link`, url: getVdoPushUrl('cap' + (i + 1), false) })),
+            { label: `Host 1 (${state.settings.host1}) Link`, url: getVdoPushUrl('host1', true) },
+            { label: `Host 2 (${state.settings.host2}) Link`, url: getVdoPushUrl('host2', true) },
+            { label: 'Director Control Room (Open on your PC)', url: `https://vdo.ninja/?director=${encodeURIComponent(room)}` }
+          ];
+          vdoGrid.innerHTML = items.map(it => `
+            <div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[11px] font-bold text-white truncate">${escapeHtml(it.label)}</div>
+                <div class="text-[10px] font-mono text-slate-400 truncate mt-0.5">${escapeHtml(it.url)}</div>
+              </div>
+              <button data-copy-url="${escapeHtml(it.url)}" type="button" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-orange-600 text-[11px] font-bold uppercase text-white shrink-0">Copy</button>
+            </div>
+          `).join('');
+        } else {
+          vdoGrid.innerHTML = `<div class="col-span-2 text-xs text-slate-400 bg-slate-950 border border-slate-800 rounded-lg p-3">Enter a Room Name above (e.g. <code class="text-orange-300">ArenaCircuitFF2026</code>) and click <strong>Connect Cams</strong> to generate all 6 mobile captain links and 2 host links.</div>`;
+        }
+
+        // Settings
+        if (!['setTitle','setCurr','setTimer','setMaxSquad','setHost1','setHost2'].includes(document.activeElement?.id)) {
+          document.getElementById('setTitle').value = state.settings.title;
+          document.getElementById('setCurr').value = state.settings.currency;
+          document.getElementById('setTimer').value = state.settings.timerDuration;
+          document.getElementById('setMaxSquad').value = state.settings.maxSquad;
+          document.getElementById('setHost1').value = state.settings.host1;
+          document.getElementById('setHost2').value = state.settings.host2;
+        }
+      }
+
+      function renderAll() {
+        renderObsOverlay();
+        renderAdmin();
+      }
+
+      function applyViewMode() {
+        const previewBar = document.getElementById('previewBar');
+        const obsView = document.getElementById('obsView');
+        const adminView = document.getElementById('adminView');
+        const btnObs = document.getElementById('btnViewObs');
+        const btnAdm = document.getElementById('btnViewAdmin');
+
+        if (urlObs) {
+          previewBar.classList.add('hidden');
+          adminView.classList.add('hidden');
+          obsView.classList.remove('hidden');
+          obsView.style.height = '100vh';
+          document.body.className = 'mode-obs antialiased';
+          return;
+        }
+
+        if (urlAdmin) {
+          previewBar.classList.add('hidden');
+          obsView.classList.add('hidden');
+          adminView.classList.remove('hidden');
+          document.body.className = 'mode-admin antialiased';
+          return;
+        }
+
+        previewBar.classList.remove('hidden');
+        if (activeView === 'obs') {
+          obsView.classList.remove('hidden');
+          obsView.style.height = 'calc(100vh - 44px)';
+          adminView.classList.add('hidden');
+          document.body.className = 'mode-obs antialiased';
+          btnObs.className = 'px-2.5 py-1 rounded text-[11px] font-bold uppercase tracking-wider bg-orange-600 text-white transition';
+          btnAdm.className = 'px-2.5 py-1 rounded text-[11px] font-bold uppercase tracking-wider bg-slate-800 text-slate-300 hover:text-white transition';
+        } else {
+          obsView.classList.add('hidden');
+          adminView.classList.remove('hidden');
+          document.body.className = 'mode-admin antialiased';
+          btnAdm.className = 'px-2.5 py-1 rounded text-[11px] font-bold uppercase tracking-wider bg-orange-600 text-white transition';
+          btnObs.className = 'px-2.5 py-1 rounded text-[11px] font-bold uppercase tracking-wider bg-slate-800 text-slate-300 hover:text-white transition';
+        }
+      }
+
+      /* ========================================================= */
+      /* EVENT WIRING                                              */
+      /* ========================================================= */
+      document.getElementById('btnViewObs').addEventListener('click', () => { activeView = 'obs'; applyViewMode(); });
+      document.getElementById('btnViewAdmin').addEventListener('click', () => { activeView = 'admin'; applyViewMode(); renderAdmin(); });
+      document.getElementById('btnDeployHelp').addEventListener('click', () => document.getElementById('deployModal').classList.remove('hidden'));
+      document.getElementById('btnCloseDeploy').addEventListener('click', () => document.getElementById('deployModal').classList.add('hidden'));
+
+      document.getElementById('btnAdminSfx').addEventListener('click', (e) => {
+        soundEnabled = !soundEnabled;
+        e.currentTarget.textContent = soundEnabled ? 'SFX: On' : 'SFX: Off';
+        if (soundEnabled) playTone(660, 80, 'sine');
+      });
+
+      // Admin tabs
+      document.querySelectorAll('.adm-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.adm-tab').forEach(b => {
+            b.className = b === btn
+              ? 'adm-tab px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider bg-orange-600 text-white'
+              : 'adm-tab px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider bg-slate-800 text-slate-300 hover:text-white';
+          });
+          document.querySelectorAll('.adm-panel').forEach(p => p.classList.add('hidden'));
+          document.getElementById(`admtab-${btn.dataset.admtab}`).classList.remove('hidden');
+        });
+      });
+
+      // Bid steps & clicks
+      document.querySelectorAll('.inc-btn').forEach(b => b.addEventListener('click', () => {
+        state.bidIncrement = Number(b.dataset.inc);
+        saveAndSync();
+        renderAdmin();
+      }));
+
+      document.getElementById('admTeamBidGrid').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-bid-team]');
+        if (!btn || btn.disabled) return;
+        placeBid(btn.dataset.bidTeam);
+      });
+
+      document.getElementById('btnAdmCustomBid').addEventListener('click', () => {
+        const tid = document.getElementById('admCustomTeam').value;
+        const val = Number(document.getElementById('admCustomBid').value);
+        if (!val || val <= 0) { showToast('Enter a valid bid.'); return; }
+        placeBid(tid, val);
+        document.getElementById('admCustomBid').value = '';
+      });
+
+      document.getElementById('btnAdmUndo').addEventListener('click', undoBid);
+      document.getElementById('btnAdmSold').addEventListener('click', markSold);
+      document.getElementById('btnAdmUnsold').addEventListener('click', markUnsold);
+      document.getElementById('btnAdmReopen').addEventListener('click', reopenLot);
+
+      document.getElementById('btnAdmTimerToggle').addEventListener('click', () => {
+        if (state.timerRemaining <= 0) state.timerRemaining = state.settings.timerDuration;
+        state.timerRunning = !state.timerRunning;
+        syncTimerLoop();
+        saveAndSync();
+        renderAll();
+      });
+      document.getElementById('btnAdmTimerAdd5').addEventListener('click', () => {
+        state.timerRemaining += 5;
+        saveAndSync();
+        renderAll();
+      });
+      document.getElementById('btnAdmTimerReset').addEventListener('click', () => {
+        state.timerRunning = false;
+        clearTimerLoop();
+        state.timerRemaining = state.settings.timerDuration;
+        saveAndSync();
+        renderAll();
+      });
+
+      document.getElementById('btnAdmPrev').addEventListener('click', () => { if (state.currentIndex > 0) loadLot(state.currentIndex - 1); });
+      document.getElementById('btnAdmNext').addEventListener('click', () => { if (state.currentIndex < state.players.length - 1) loadLot(state.currentIndex + 1); });
+      document.getElementById('admLotSelect').addEventListener('change', (e) => loadLot(Number(e.target.value)));
+
+      // Player PNG file upload (auto-compressed to 240x240 WebP/PNG so 48 photos fit in localStorage)
+      document.getElementById('epPhotoFile').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        const p = getCurrentPlayer();
+        if (!file || !p) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            const canvas = document.createElement('canvas');
+            const size = 240;
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            const scale = Math.max(size / img.width, size / img.height);
+            const w = img.width * scale;
+            const h = img.height * scale;
+            ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+            p.photo = canvas.toDataURL('image/webp', 0.82);
+            saveAndSync();
+            renderAll();
+            showToast(`Updated photo for ${p.ign}.`);
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btnClearPhoto').addEventListener('click', () => {
+        const p = getCurrentPlayer();
+        if (!p) return;
+        p.photo = '';
+        document.getElementById('epPhotoUrl').value = '';
+        saveAndSync();
+        renderAll();
+        showToast('Photo cleared.');
+      });
+
+      document.getElementById('btnSavePlayerEdit').addEventListener('click', () => {
+        const p = getCurrentPlayer();
+        if (!p) return;
+        p.ign = document.getElementById('epIgn').value.trim() || p.ign;
+        p.uid = document.getElementById('epUid').value.trim() || p.uid;
+        p.rank = Math.max(1, Number(document.getElementById('epRank').value) || p.rank);
+        p.points = Math.max(0, Number(document.getElementById('epPoints').value) || 0);
+        p.wins = Math.max(0, Number(document.getElementById('epWins').value) || 0);
+        p.losses = Math.max(0, Number(document.getElementById('epLosses').value) || 0);
+        p.played = Math.max(0, Number(document.getElementById('epPlayed').value) || 0);
+        p.hosted = Math.max(0, Number(document.getElementById('epHosted').value) || 0);
+        p.basePrice = Math.max(0, Number(document.getElementById('epBase').value) || 0);
+        const urlVal = document.getElementById('epPhotoUrl').value.trim();
+        if (urlVal) p.photo = urlVal;
+        if (p.status === 'pending' && state.highestBidderId === null) {
+          state.currentBid = p.basePrice;
+        }
+        saveAndSync();
+        renderAll();
+        showToast(`Saved ${p.ign}.`);
+      });
+
+      // Bulk CSV Import
+      document.getElementById('btnRunCsvImport').addEventListener('click', () => {
+        const raw = document.getElementById('bulkCsvBox').value.trim();
+        if (!raw) { showToast('Paste CSV rows first.'); return; }
+        const replace = document.getElementById('chkReplace48').checked;
+        const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const parsed = [];
+        lines.forEach((line, idx) => {
+          const c = line.split(',').map(s => s.trim());
+          if (!c[0]) return;
+          parsed.push({
+            id: 'p_' + Date.now() + '_' + idx,
+            ign: c[0],
+            uid: c[1] || 'N/A',
+            rank: Number(c[2]) || ((replace ? 0 : state.players.length) + parsed.length + 1),
+            points: Number(c[3]) || 0,
+            wins: Number(c[4]) || 0,
+            losses: Number(c[5]) || 0,
+            played: Number(c[6]) || 0,
+            hosted: Number(c[7]) || 0,
+            basePrice: Number(c[8]) || 300,
+            photo: c[9] || '',
+            status: 'pending',
+            soldTo: null,
+            soldPrice: 0
+          });
+        });
+        if (!parsed.length) { showToast('No valid rows found.'); return; }
+        if (replace) {
+          state.players = parsed;
+          state.teams.forEach(t => { t.purse = t.startPurse; });
+          loadLot(0);
+        } else {
+          state.players = state.players.concat(parsed);
+          saveAndSync();
+          renderAll();
+        }
+        document.getElementById('bulkCsvBox').value = '';
+        showToast(`Imported ${parsed.length} players.`);
+      });
+
+      // Player search & load
+      document.getElementById('playerSearchInput').addEventListener('input', renderAdmin);
+      document.getElementById('admPlayersTbody').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-select-lot]');
+        if (!btn) return;
+        loadLot(Number(btn.dataset.selectLot));
+        showToast('Loaded player into editor and live board.');
+      });
+
+      // Teams editor
+      document.getElementById('admTeamsGrid').addEventListener('change', (e) => {
+        const box = e.target.closest('[data-team-ed]');
+        if (!box) return;
+        const team = getTeamById(box.dataset.teamEd);
+        if (!team) return;
+        const f = e.target.dataset.f;
+        if (f === 'purse') {
+          const v = Math.max(0, Number(e.target.value) || 0);
+          team.purse = v;
+          if (v > team.startPurse) team.startPurse = v;
+        } else if (f) {
+          team[f] = e.target.value.trim() || team[f];
+        }
+        saveAndSync();
+        renderAll();
+      });
+
+      // VDO.Ninja connect/disconnect & copy
+      document.getElementById('btnConnectVdo').addEventListener('click', () => {
+        const r = sanitizeRoom(document.getElementById('vdoRoomInput').value);
+        if (!r) { showToast('Enter a room name (letters/numbers only).'); return; }
+        state.vdo.room = r;
+        state.vdo.enabled = true;
+        saveAndSync();
+        renderAll();
+        showToast(`Connected VDO.Ninja room: ${r}`);
+      });
+
+      document.getElementById('btnDisconnectVdo').addEventListener('click', () => {
+        state.vdo.enabled = false;
+        saveAndSync();
+        renderAll();
+        showToast('Embedded cams disabled.');
+      });
+
+      document.getElementById('vdoLinksGrid').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-copy-url]');
+        if (!btn) return;
+        const url = btn.dataset.copyUrl;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(() => showToast('Link copied.')).catch(() => fallbackCopy(url));
+        } else {
+          fallbackCopy(url);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('Link copied.');
+      }
+
+      // Settings save
+      document.getElementById('btnSaveSet').addEventListener('click', () => {
+        state.settings.title = document.getElementById('setTitle').value.trim() || DEFAULT_STATE.settings.title;
+        state.settings.currency = document.getElementById('setCurr').value.trim() || 'PTS';
+        state.settings.timerDuration = Math.max(5, Math.min(120, Number(document.getElementById('setTimer').value) || 20));
+        state.settings.maxSquad = Math.max(1, Math.min(15, Number(document.getElementById('setMaxSquad').value) || 8));
+        state.settings.host1 = document.getElementById('setHost1').value.trim() || 'HOST 1';
+        state.settings.host2 = document.getElementById('setHost2').value.trim() || 'HOST 2';
+        if (!state.timerRunning) state.timerRemaining = state.settings.timerDuration;
+        saveAndSync();
+        renderAll();
+        showToast('Settings applied.');
+      });
+
+      // Export JSON
+      document.getElementById('btnExportAll').addEventListener('click', () => {
+        const out = {
+          event: state.settings.title,
+          exportedAt: new Date().toISOString(),
+          teams: state.teams.map(t => ({
+            name: t.name,
+            captain: t.captain,
+            remainingPurse: t.purse,
+            roster: getTeamRoster(t.id).map(r => ({ ign: r.ign, uid: r.uid, rank: r.rank, price: r.soldPrice }))
+          })),
+          unsold: state.players.filter(p => p.status === 'unsold').map(p => p.ign)
+        };
+        const blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'arena-circuit-ff-48-auction-results.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Exported results JSON.');
+      });
+
+      // Reset modal
+      document.getElementById('btnOpenReset').addEventListener('click', () => document.getElementById('resetModal').classList.remove('hidden'));
+      document.getElementById('btnCancelReset').addEventListener('click', () => document.getElementById('resetModal').classList.add('hidden'));
+      document.getElementById('btnDoReset').addEventListener('click', () => {
+        clearTimerLoop();
+        state.teams.forEach(t => { t.purse = t.startPurse; });
+        state.players.forEach(p => { p.status = 'pending'; p.soldTo = null; p.soldPrice = 0; });
+        loadLot(0);
+        document.getElementById('resetModal').classList.add('hidden');
+        showToast('Reset bids and purses (kept all 48 players & photos).');
+      });
+
+      // Hotkeys in Admin mode
+      window.addEventListener('keydown', (e) => {
+        if (urlObs) return;
+        const tag = (e.target.tagName || '').toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        if (e.code === 'Space') { e.preventDefault(); document.getElementById('btnAdmTimerToggle').click(); }
+        else if (e.key === 'r' || e.key === 'R') { document.getElementById('btnAdmTimerReset').click(); }
+      });
+
+      // Cross-window sync (GitHub Pages ?admin=1 <-> ?obs=1 inside OBS)
+      window.addEventListener('storage', (e) => {
+        if (e.key === STORAGE_KEY && e.newValue) {
+          try { state = JSON.parse(e.newValue); renderAll(); } catch (err) {}
+        }
+      });
+
+      if (channel) {
+        channel.onmessage = (ev) => {
+          if (ev.data && ev.data.type === 'SYNC_V2' && ev.data.state) {
+            state = ev.data.state;
+            renderAll();
+          }
+        };
+      }
+
+      applyViewMode();
+      renderAll();
+      syncTimerLoop();
+    })();
+  </script>
+</body>
+</html>
