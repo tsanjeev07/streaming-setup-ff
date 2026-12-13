@@ -282,8 +282,9 @@
           <!-- BOTTOM CENTER: 2 EXACT 16:9 TRANSPARENT HOST CUTOUTS (457x257) -->
           <div class="h-[309px] shrink-0 grid grid-cols-2 gap-4">
             <div class="h-full rounded-2xl border-2 border-slate-700/90 overflow-hidden flex flex-col bg-transparent">
-              <div class="cam-cutout h-[257px] shrink-0 flex items-center justify-center">
-                <span class="cam-cutout-label text-xs font-bold uppercase tracking-widest text-slate-500">HOST 1 CAM · 16:9 (457x257)</span>
+              <div class="cam-cutout relative h-[257px] shrink-0 flex items-center justify-center overflow-hidden">
+                <span id="obsHost1Label" class="cam-cutout-label text-xs font-bold uppercase tracking-widest text-slate-500">HOST 1 CAM · 16:9 (457x257)</span>
+                <iframe id="obsHost1Iframe" class="hidden absolute inset-0 w-full h-full border-0" allow="autoplay; camera; microphone; fullscreen" allowtransparency="true"></iframe>
               </div>
               <div class="flex-1 px-4 bg-[#0a0e18] border-t border-slate-800 flex items-center justify-between gap-2 min-w-0">
                 <span id="obsHost1Name" class="text-base font-black uppercase tracking-wider text-white truncate">HOST 1</span>
@@ -292,8 +293,9 @@
             </div>
 
             <div class="h-full rounded-2xl border-2 border-slate-700/90 overflow-hidden flex flex-col bg-transparent">
-              <div class="cam-cutout h-[257px] shrink-0 flex items-center justify-center">
-                <span class="cam-cutout-label text-xs font-bold uppercase tracking-widest text-slate-500">HOST 2 CAM · 16:9 (457x257)</span>
+              <div class="cam-cutout relative h-[257px] shrink-0 flex items-center justify-center overflow-hidden">
+                <span id="obsHost2Label" class="cam-cutout-label text-xs font-bold uppercase tracking-widest text-slate-500">HOST 2 CAM · 16:9 (457x257)</span>
+                <iframe id="obsHost2Iframe" class="hidden absolute inset-0 w-full h-full border-0" allow="autoplay; camera; microphone; fullscreen" allowtransparency="true"></iframe>
               </div>
               <div class="flex-1 px-4 bg-[#0a0e18] border-t border-slate-800 flex items-center justify-between gap-2 min-w-0">
                 <span id="obsHost2Name" class="text-base font-black uppercase tracking-wider text-white truncate">HOST 2</span>
@@ -323,8 +325,9 @@
         <div class="flex-1 flex items-center justify-center">
           <div class="w-[1760px] grid grid-cols-2 gap-8">
             <div class="rounded-3xl border-2 border-slate-700/90 overflow-hidden flex flex-col bg-transparent shadow-2xl">
-              <div class="cam-cutout w-full h-[486px] flex items-center justify-center">
-                <span class="cam-cutout-label text-base font-bold uppercase tracking-widest text-slate-500">HOST 1 CAM · 16:9 (864x486)</span>
+              <div class="cam-cutout relative w-full h-[486px] flex items-center justify-center overflow-hidden">
+                <span id="deskHost1Label" class="cam-cutout-label text-base font-bold uppercase tracking-widest text-slate-500">HOST 1 CAM · 16:9 (864x486)</span>
+                <iframe id="deskHost1Iframe" class="hidden absolute inset-0 w-full h-full border-0" allow="autoplay; camera; microphone; fullscreen" allowtransparency="true"></iframe>
               </div>
               <div class="h-[92px] shrink-0 px-7 bg-[#0a0e18] border-t border-slate-800 flex items-center justify-between gap-3">
                 <div class="min-w-0">
@@ -336,8 +339,9 @@
             </div>
 
             <div class="rounded-3xl border-2 border-slate-700/90 overflow-hidden flex flex-col bg-transparent shadow-2xl">
-              <div class="cam-cutout w-full h-[486px] flex items-center justify-center">
-                <span class="cam-cutout-label text-base font-bold uppercase tracking-widest text-slate-500">HOST 2 CAM · 16:9 (864x486)</span>
+              <div class="cam-cutout relative w-full h-[486px] flex items-center justify-center overflow-hidden">
+                <span id="deskHost2Label" class="cam-cutout-label text-base font-bold uppercase tracking-widest text-slate-500">HOST 2 CAM · 16:9 (864x486)</span>
+                <iframe id="deskHost2Iframe" class="hidden absolute inset-0 w-full h-full border-0" allow="autoplay; camera; microphone; fullscreen" allowtransparency="true"></iframe>
               </div>
               <div class="h-[92px] shrink-0 px-7 bg-[#0a0e18] border-t border-slate-800 flex items-center justify-between gap-3">
                 <div class="min-w-0">
@@ -659,7 +663,24 @@
         <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Host 2 Title / Role</label><input id="setHost2Role" type="text" placeholder="ANALYST" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" /></div>
         <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Brand Footer</label><input id="setBrand" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" /></div>
         <div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Social / Discord Text</label><input id="setSocial" type="text" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" /></div>
-        <div class="flex items-end"><button id="btnSaveSet" type="button" class="w-full py-2 rounded-lg text-xs font-bold uppercase bg-orange-600 hover:bg-orange-500 text-white">Apply Settings</button></div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-sky-400 mb-1">Host 1 VDO.Ninja ID or View URL</label>
+          <div class="flex gap-1">
+            <input id="setHost1Vdo" type="text" placeholder="elytrahost1 (blank = transparent)" class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono text-sky-300" />
+            <button id="btnCopyHost1Invite" type="button" class="px-2 py-1.5 rounded-lg text-[10px] font-bold uppercase bg-slate-800 hover:bg-sky-600 text-white shrink-0">Invite</button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-sky-400 mb-1">Host 2 VDO.Ninja ID or View URL</label>
+          <div class="flex gap-1">
+            <input id="setHost2Vdo" type="text" placeholder="elytrahost2 (blank = transparent)" class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono text-sky-300" />
+            <button id="btnCopyHost2Invite" type="button" class="px-2 py-1.5 rounded-lg text-[10px] font-bold uppercase bg-slate-800 hover:bg-sky-600 text-white shrink-0">Invite</button>
+          </div>
+        </div>
+        <div class="sm:col-span-2 lg:col-span-4 flex items-center justify-between gap-2 pt-2 border-t border-slate-800">
+          <span class="text-[11px] text-slate-400">Type a VDO.Ninja ID (e.g. <code class="text-sky-300">elytrahost1</code>) to auto-embed host cameras inside the 16:9 frames on Main Auction &amp; Hosts Desk—no extra OBS sources needed.</span>
+          <button id="btnSaveSet" type="button" class="px-5 py-2 rounded-lg text-xs font-bold uppercase bg-orange-600 hover:bg-orange-500 text-white shrink-0">Apply Settings</button>
+        </div>
       </div>
     </div>
   </section>
@@ -729,7 +750,7 @@
         settings: {
           title: 'ARENA CIRCUIT FF | FREE FIRE INDIA | SEASON 1',
           currency: 'PTS', timerDuration: 20, maxSquad: 3,
-          host1: 'HOST 1', host1Role: 'LEAD AUCTIONEER', host2: 'HOST 2', host2Role: 'ANALYST',
+          host1: 'HOST 1', host1Role: 'LEAD AUCTIONEER', host1Vdo: 'elytrahost1', host2: 'HOST 2', host2Role: 'ANALYST', host2Vdo: 'elytrahost2',
           brand: 'TEAM ELYTRA ESPORTS', social: 'DISCORD.GG/TEAMELYTRA',
           sfxEnabled: true
         },
@@ -738,7 +759,8 @@
         currentIndex: 0, currentBid: 500, highestBidderId: null, bidHistory: [],
         timerRemaining: 20, timerRunning: false, bidIncrement: 100,
         lastActivity: 'Lot #01 ready for bidding',
-        lastSfx: { id: 0, type: '' }
+        lastSfx: { id: 0, type: '' },
+        lastImportedAt: 0
       };
 
       let hasLocalSavedState = false;
@@ -1289,7 +1311,7 @@
           </div>
         `).join('');
 
-        if (!['setTitle','setCurr','setTimer','setMaxSquad','setHost1','setHost1Role','setHost2','setHost2Role','setBrand','setSocial'].includes(document.activeElement?.id)) {
+        if (!['setTitle','setCurr','setTimer','setMaxSquad','setHost1','setHost1Role','setHost1Vdo','setHost2','setHost2Role','setHost2Vdo','setBrand','setSocial'].includes(document.activeElement?.id)) {
           document.getElementById('setTitle').value = state.settings.title;
           document.getElementById('setCurr').value = state.settings.currency;
           document.getElementById('setTimer').value = state.settings.timerDuration;
@@ -1300,10 +1322,63 @@
           document.getElementById('setHost2Role').value = state.settings.host2Role || 'ANALYST';
           document.getElementById('setBrand').value = state.settings.brand;
           document.getElementById('setSocial').value = state.settings.social;
+          document.getElementById('setHost1Vdo').value = state.settings.host1Vdo || '';
+          document.getElementById('setHost2Vdo').value = state.settings.host2Vdo || '';
         }
       }
 
-      function renderAll() { renderObsMain(); renderSecondaryScenes(); renderAdmin(); }
+      function buildVdoViewUrl(raw) {
+        const v = String(raw || '').trim();
+        if (!v) return '';
+        if (/^https?:\/\//i.test(v)) return v;
+        return `https://vdo.ninja/?view=${encodeURIComponent(v)}&noaudio&cover&cleanoutput&transparent`;
+      }
+
+      function buildVdoInviteUrl(raw, fallbackId) {
+        const v = String(raw || '').trim() || fallbackId;
+        if (/^https?:\/\//i.test(v)) {
+          try {
+            const u = new URL(v);
+            const id = u.searchParams.get('view') || u.searchParams.get('push') || fallbackId;
+            return `https://vdo.ninja/?push=${encodeURIComponent(id)}&noaudio&autostart`;
+          } catch (e) { return `https://vdo.ninja/?push=${encodeURIComponent(fallbackId)}&noaudio&autostart`; }
+        }
+        return `https://vdo.ninja/?push=${encodeURIComponent(v)}&noaudio&autostart`;
+      }
+
+      function syncVdoIframes() {
+        const u1 = buildVdoViewUrl(state.settings.host1Vdo);
+        const u2 = buildVdoViewUrl(state.settings.host2Vdo);
+        const targets = [
+          { view: 'obs', url: u1, iframeId: 'obsHost1Iframe', labelId: 'obsHost1Label' },
+          { view: 'obs', url: u2, iframeId: 'obsHost2Iframe', labelId: 'obsHost2Label' },
+          { view: 'hosts', url: u1, iframeId: 'deskHost1Iframe', labelId: 'deskHost1Label' },
+          { view: 'hosts', url: u2, iframeId: 'deskHost2Iframe', labelId: 'deskHost2Label' }
+        ];
+        targets.forEach(t => {
+          const el = document.getElementById(t.iframeId);
+          const lbl = document.getElementById(t.labelId);
+          if (!el) return;
+          const shouldLoad = (activeView === t.view) && Boolean(t.url);
+          if (shouldLoad) {
+            if (el.dataset.vdoSrc !== t.url) {
+              el.dataset.vdoSrc = t.url;
+              el.src = t.url;
+            }
+            el.classList.remove('hidden');
+            if (lbl) lbl.classList.add('hidden');
+          } else {
+            if (el.dataset.vdoSrc) {
+              el.dataset.vdoSrc = '';
+              el.removeAttribute('src');
+            }
+            el.classList.add('hidden');
+            if (lbl) lbl.classList.remove('hidden');
+          }
+        });
+      }
+
+      function renderAll() { renderObsMain(); renderSecondaryScenes(); renderAdmin(); syncVdoIframes(); }
 
       function applyView() {
         const bar = document.getElementById('previewBar');
@@ -1480,8 +1555,21 @@
         state.settings.host2Role = document.getElementById('setHost2Role').value.trim() || 'ANALYST';
         state.settings.brand = document.getElementById('setBrand').value.trim() || 'TEAM ELYTRA ESPORTS';
         state.settings.social = document.getElementById('setSocial').value.trim() || 'DISCORD.GG/TEAMELYTRA';
+        state.settings.host1Vdo = document.getElementById('setHost1Vdo').value.trim();
+        state.settings.host2Vdo = document.getElementById('setHost2Vdo').value.trim();
         if (!state.timerRunning) state.timerRemaining = state.settings.timerDuration;
         saveAndSync(); renderAll(); showToast('Settings applied.');
+      });
+
+      document.getElementById('btnCopyHost1Invite').addEventListener('click', () => {
+        const link = buildVdoInviteUrl(document.getElementById('setHost1Vdo').value, 'elytrahost1');
+        copyText(link);
+        showToast('Copied Host 1 VDO.Ninja Invite Link!');
+      });
+      document.getElementById('btnCopyHost2Invite').addEventListener('click', () => {
+        const link = buildVdoInviteUrl(document.getElementById('setHost2Vdo').value, 'elytrahost2');
+        copyText(link);
+        showToast('Copied Host 2 VDO.Ninja Invite Link!');
       });
 
       document.getElementById('btnOpenReset').addEventListener('click', () => document.getElementById('resetModal').classList.remove('hidden'));
@@ -1535,6 +1623,7 @@
         merged.bidIncrement = Number(incoming.bidIncrement) || 100;
         merged.lastActivity = incoming.lastActivity || `Loaded ${merged.players.length} players from ${sourceLabel}`;
         merged.lastSfx = { id: 0, type: '' };
+        merged.lastImportedAt = Number(incoming.exportedAt) || Date.now();
 
         state = merged;
         hasLocalSavedState = true;
@@ -1575,6 +1664,7 @@
 
       document.getElementById('btnDownloadDataJson').addEventListener('click', () => {
         const exportObj = {
+          exportedAt: Date.now(),
           settings: state.settings,
           teams: state.teams,
           players: state.players,
@@ -1609,6 +1699,7 @@
 
       document.getElementById('btnCopyAllData').addEventListener('click', () => {
         const exportObj = {
+          exportedAt: Date.now(),
           settings: state.settings,
           teams: state.teams,
           players: state.players,
@@ -1644,10 +1735,24 @@
       applyView();
       syncTimerLoop();
 
-      // Auto-fetch ./data.json on fresh OBS load (when localStorage has no saved state yet)
-      if (!hasLocalSavedState && window.location.protocol.startsWith('http')) {
-        fetchRemoteDataJson('./data.json', true);
+      // Smart auto-fetch: check ./data.json on load and auto-apply whenever repo data.json is newer than OBS
+      async function autoFetchIfNewer() {
+        if (!window.location.protocol.startsWith('http')) return;
+        try {
+          const resp = await fetch(`./data.json?t=${Date.now()}`, { cache: 'no-store' });
+          if (!resp.ok) return;
+          const remote = await resp.json();
+          if (!remote || !Array.isArray(remote.teams) || remote.teams.length !== 16) return;
+          const remoteTs = Number(remote.exportedAt) || 1;
+          const localTs = Number(state.lastImportedAt) || 0;
+          if (!hasLocalSavedState || remoteTs > localTs) {
+            applyImportedState(remote, './data.json');
+            const statusEl = document.getElementById('syncFetchStatus');
+            if (statusEl) statusEl.textContent = `Auto-fetched ${state.teams.length} teams & ${state.players.length} players from ./data.json.`;
+          }
+        } catch (e) {}
       }
+      autoFetchIfNewer();
     })();
   </script>
 </body>
